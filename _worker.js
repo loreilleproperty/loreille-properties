@@ -41,7 +41,8 @@ async function verifyAccess(
 
   const match = cookie.match(/(?:^|;\s*)CF_Authorization=([^;]+)/);
 
-  const token = match?.[1] || request.headers.get("Cf-Access-Jwt-Assertion");
+  // Prefer the assertion verified by Access over a stale browser cookie.
+  const token = request.headers.get("Cf-Access-Jwt-Assertion") || match?.[1];
 
   if (!token) {
     throw new Error("Cloudflare Access login required");
